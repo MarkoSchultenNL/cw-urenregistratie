@@ -25,6 +25,30 @@ export type TlTask = {
   assigneeTeamIds: string[];
 };
 
+/** Geboekte tijd uit Teamleader (timeTracking.list). */
+export type TlTimeEntry = {
+  id: string;
+  userId: string;
+  /** Datum van de boeking, YYYY-MM-DD */
+  date: string;
+  seconds: number;
+  description: string;
+  /** Taak (nextgenTask) waarop geboekt is; null als de boeking niet aan een taak hangt */
+  taskId: string | null;
+};
+
+/** Materiaalregel op een project (projects-v2/materials). */
+export type TlMaterial = {
+  id: string;
+  title: string;
+  quantity: number | null;
+  unitPrice: number | null;
+  currency: string | null;
+  unitId: string | null;
+  startDate: string | null;
+  productId: string | null;
+};
+
 export type TlProduct = {
   id: string;
   name: string;

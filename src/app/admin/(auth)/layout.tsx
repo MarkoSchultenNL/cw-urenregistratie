@@ -16,6 +16,7 @@ async function logout() {
 const nav = [
   ["/admin", "Overzicht"],
   ["/admin/boekingen", "Boekingen"],
+  ["/admin/rapportage", "Rapportage"],
   ["/admin/medewerkers", "Medewerkers"],
   ["/admin/zuilen", "Zuilen"],
   ["/admin/instellingen", "Instellingen"],

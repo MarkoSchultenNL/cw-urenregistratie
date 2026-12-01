@@ -1,4 +1,4 @@
-import type { TlCustomFieldDefinition, TlCustomFieldValue, TlMe, TlProduct, TlProject, TlTask, TlUser } from "./types";
+import type { TlCustomFieldDefinition, TlCustomFieldValue, TlMaterial, TlMe, TlProduct, TlProject, TlTask, TlTimeEntry, TlUser } from "./types";
 
 /** Nepdata om de zuil en het beheer te testen zonder Teamleader-koppeling (TEAMLEADER_MOCK=1). */
 const users: TlUser[] = [
@@ -42,6 +42,29 @@ const products: TlProduct[] = [
 // Custom field "Bedrijfsentiteit" (single_select) per artikel
 const entity: Record<string, string> = { "a-1": "Coachworkz", "a-2": "Coachworkz", "a-3": "Classic Plaza", "a-4": "Coachworkz", "a-5": "Coachworkz", "a-6": "Coachworkz", "a-7": "Coachworkz", "a-8": "Holding", "a-9": "Holding" };
 
+// Rapportage: geboekte tijd en materiaal, verspreid over de laatste weken
+const daysAgo = (n: number) => {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
+};
+const mockTime = (): (TlTimeEntry & { projectId: string })[] =>
+  [
+    ["p-1", "t-1", "u-1", 0, 240], ["p-1", "t-1", "u-3", 0, 180], ["p-1", "t-1", "u-1", 1, 450], ["p-1", "t-2", "u-1", 2, 300],
+    ["p-1", "t-3", "u-2", 2, 480], ["p-1", "t-3", "u-2", 5, 405], ["p-1", "t-2", "u-1", 9, 120], ["p-1", "t-4", "u-1", 20, 240],
+    ["p-2", "t-5", "u-2", 1, 90], ["p-2", "t-5", "u-4", 3, 360], ["p-2", "t-6", "u-3", 4, 195],
+    ["p-3", "t-7", "u-1", 1, 480], ["p-3", "t-7", "u-5", 1, 480], ["p-3", "t-8", "u-6", 6, 270],
+  ].map(([projectId, taskId, userId, ago, min], i) => ({ id: `tt-${i}`, projectId: projectId as string, taskId: taskId as string, userId: userId as string, date: daysAgo(ago as number), seconds: (min as number) * 60, description: "" }));
+const mockMaterials = (): (TlMaterial & { projectId: string })[] =>
+  [
+    ["p-1", "a-1", "Schroeven 4x40 (doos 200)", 2, 12.5, 0], ["p-1", "a-1", "Schroeven 4x40 (doos 200)", 1, 12.5, 2], ["p-1", "a-3", "Gipsplaat 2600x1200", 14, 9.95, 2],
+    ["p-1", "a-2", "Kit transparant 310ml", 3, 6.75, 5], ["p-1", "a-4", "Kabel 3x2.5 (meter)", 42.5, 1.85, 9], ["p-1", "a-7", "Tape 50mm", 2, null, 1], ["p-1", "a-5", "Primer 5L", 1, 38, null],
+    ["p-2", "a-6", "Slijpschijf 125mm", 6, 3.2, 3], ["p-3", "a-1", "Schroeven 4x40 (doos 200)", 10, 12.5, 1],
+  ].map(([projectId, productId, title, quantity, price, ago], i) => ({
+    id: `m-${i}`, projectId: projectId as string, productId: productId as string, title: title as string, quantity: quantity as number,
+    unitPrice: price as number | null, currency: "EUR", unitId: null, startDate: ago === null ? null : daysAgo(ago as number),
+  }));
+
 let counter = 1;
 export const mockApi = {
   me: async (): Promise<TlMe> => ({
@@ -60,6 +83,9 @@ export const mockApi = {
     context === "product"
       ? [{ id: "cfd-entiteit", context: "product", type: "single_select", label: "Bedrijfsentiteit", options: [{ id: "o1", value: "Coachworkz" }, { id: "o2", value: "Classic Plaza" }, { id: "o3", value: "Holding" }] }]
       : [],
+  timeTracking: async (projectId: string, from: string, to: string): Promise<TlTimeEntry[]> =>
+    mockTime().filter((t) => t.projectId === projectId && t.date >= from && t.date <= to),
+  materials: async (projectId: string): Promise<TlMaterial[]> => mockMaterials().filter((m) => m.projectId === projectId),
   addTime: async (input: unknown) => {
     console.log("[mock] timeTracking.add", JSON.stringify(input));
     return `mock-tt-${counter++}`;

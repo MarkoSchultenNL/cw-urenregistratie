@@ -2,6 +2,13 @@
 
 Versienummer staat in `package.json` ("version") en wordt rechtsonder getoond in beheer en zuil. Verhoog het bij elke uitrol (patch voor fixes, minor voor nieuwe functies).
 
+## 0.4.0 — 2026-12-01
+- Beheer: menu-item Rapportage met rapporten op basis van Teamleader
+- Rapport "Uren en materialen per periode": filter op project en periode (week, maand of van/tot), uren per taak en medewerker, materialen met eenheidsprijs en totaal
+- PDF-export van het rapport in de CoachWorkz-huisstijl (voor de klant)
+- Zuil: schaal houdt nu ook rekening met de schermhoogte (tablets); een vaste schaal uit het beheer wordt op kleinere schermen begrensd
+- Ontwikkelen: `start-dev.cmd` installeert zonder compileren (geen Visual Studio nodig) en herstelt een halve installatie; zuil lokaal bereikbaar vanaf een tablet in hetzelfde netwerk
+
 ## 0.3.0 — 2026-11-03
 - Zuil: alleen projecten met open taken die aan de medewerker (of zijn team) zijn toegewezen; optioneel ook alleen eigen taken (instelbaar)
 - Teamleader: teams per medewerker worden meegenomen bij het ophalen

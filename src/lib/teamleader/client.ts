@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getValidAccessToken } from "./oauth";
 import { NotConnectedError, TeamleaderError } from "./types";
-import type { TlCustomFieldDefinition, TlCustomFieldValue, TlMe, TlProduct, TlProject, TlTask, TlUser } from "./types";
+import type { TlCustomFieldDefinition, TlCustomFieldValue, TlMaterial, TlMe, TlProduct, TlProject, TlTask, TlTimeEntry, TlUser } from "./types";
 import { mockApi } from "./mock";
 
 const API_BASE = "https://api.focus.teamleader.eu";
@@ -253,6 +253,124 @@ export async function addMaterial(
     unit_id: input.unitId ?? undefined,
   });
   return r.data.id;
+}
+
+/* ---------- Rapportage (alleen lezen) ---------- */
+
+/** Alle projecten, open én gesloten (voor rapporten). */
+export function listAllProjects(tenantId: string): Promise<TlProject[]> {
+  return cached(`${tenantId}:projects-all`, 60_000, async () => {
+    if (isMock()) return mockApi.projects();
+    type Row = { id: string; title: string; project_key: number; status: string };
+    const [open, closed] = await Promise.all([
+      listAll<Row>(tenantId, "projects-v2/projects.list", { filter: { status: "open" } }),
+      listAll<Row>(tenantId, "projects-v2/projects.list", { filter: { status: "closed" } }),
+    ]);
+    const seen = new Set<string>();
+    const out: TlProject[] = [];
+    for (const [rows, status] of [[open, "open"], [closed, "closed"]] as const) {
+      for (const p of rows) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
+        out.push({ id: p.id, title: p.title, project_key: p.project_key, status });
+      }
+    }
+    return out.sort((a, b) => a.title.localeCompare(b.title, "nl"));
+  });
+}
+
+/** Geboekte tijd op een project (alle taken) met boekdatum van `from` t/m `to` (YYYY-MM-DD). */
+export async function listTimeTracking(tenantId: string, projectId: string, from: string, to: string): Promise<TlTimeEntry[]> {
+  if (isMock()) return mockApi.timeTracking(projectId, from, to);
+  const conn = db.select().from(schema.teamleaderConnections).where(eq(schema.teamleaderConnections.tenantId, tenantId)).get();
+  const tz = conn?.timeZone ?? "Europe/Amsterdam";
+  type Row = {
+    id: string;
+    user: { id: string };
+    started_on?: string | null;
+    started_at?: string | null;
+    duration: number;
+    description?: string | null;
+    relates_to?: { type: string; id: string }[];
+  };
+  const rows = await listAll<Row>(tenantId, "timeTracking.list", {
+    filter: {
+      relates_to: { type: "nextgenProject", id: projectId },
+      started_after: localToIso(from, "00:00", tz),
+      started_before: localToIso(to, "23:59", tz),
+    },
+    sort: [{ field: "starts_on", order: "asc" }],
+    includes: "relates_to",
+  });
+  return rows
+    .map((r) => ({
+      id: r.id,
+      userId: r.user.id,
+      date: r.started_on ?? (r.started_at ? new Date(r.started_at).toLocaleDateString("en-CA", { timeZone: tz }) : ""),
+      seconds: r.duration,
+      description: r.description ?? "",
+      taskId: r.relates_to?.find((x) => x.type === "nextgenTask")?.id ?? null,
+    }))
+    // De API filtert op tijdstip; hier nog eens strikt op boekdatum.
+    .filter((r) => !r.date || (r.date >= from && r.date <= to));
+}
+
+/** Alle materiaalregels van een project. */
+export async function listProjectMaterials(tenantId: string, projectId: string): Promise<TlMaterial[]> {
+  if (isMock()) return mockApi.materials(projectId);
+  type Line = { line: { type: string; id: string } };
+  const lines = await listAll<Line>(tenantId, "projects-v2/projectLines.list", {
+    project_id: projectId,
+    filter: { types: ["nextgenMaterial"] },
+  });
+  const ids = lines.map((l) => l.line.id);
+  type Row = {
+    id: string;
+    title: string;
+    quantity: number | null;
+    unit_price: { amount: number; currency: string } | null;
+    unit: { id: string } | null;
+    start_date: string | null;
+    product: { id: string } | null;
+  };
+  const out: TlMaterial[] = [];
+  for (let i = 0; i < ids.length; i += PAGE_SIZE) {
+    const r = await call<{ data: Row[] }>(tenantId, "projects-v2/materials.list", {
+      filter: { ids: ids.slice(i, i + PAGE_SIZE) },
+      page: { size: PAGE_SIZE, number: 1 },
+    });
+    for (const m of r.data) {
+      out.push({
+        id: m.id,
+        title: m.title,
+        quantity: m.quantity,
+        unitPrice: m.unit_price?.amount ?? null,
+        currency: m.unit_price?.currency ?? null,
+        unitId: m.unit?.id ?? null,
+        startDate: m.start_date,
+        productId: m.product?.id ?? null,
+      });
+    }
+  }
+  return out;
+}
+
+/** Eenheden (stuk, meter, liter, …): id → naam. */
+export function listUnits(tenantId: string): Promise<Record<string, string>> {
+  return cached(`${tenantId}:units`, 10 * 60_000, async () => {
+    if (isMock()) return {};
+    const r = await call<{ data: { id: string; name: string }[] }>(tenantId, "unitsOfMeasure.list");
+    return Object.fromEntries(r.data.map((u) => [u.id, u.name]));
+  });
+}
+
+/** Namen van gebruikers op id, ook als ze inmiddels gedeactiveerd zijn. */
+export async function userNames(tenantId: string, ids: string[]): Promise<Record<string, string>> {
+  if (ids.length === 0) return {};
+  if (isMock()) return Object.fromEntries((await mockApi.users()).filter((u) => ids.includes(u.id)).map((u) => [u.id, `${u.first_name} ${u.last_name}`.trim()]));
+  type Row = { id: string; first_name: string; last_name: string };
+  const rows = await listAll<Row>(tenantId, "users.list", { filter: { ids, status: ["active", "deactivated"] } });
+  return Object.fromEntries(rows.map((u) => [u.id, `${u.first_name} ${u.last_name}`.trim()]));
 }
 
 /** "2026-11-02" + "08:00" in tijdzone → ISO met offset. */
