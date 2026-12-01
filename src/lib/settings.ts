@@ -24,6 +24,8 @@ export type Settings = {
   projectsAssignedOnly: boolean;
   /** Binnen zo'n project ook alleen de eigen taken tonen */
   tasksAssignedOnly: boolean;
+  /** Bedrijfsnaam in de voettekst van PDF-rapporten */
+  companyName: string;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   kioskScale: 0,
   projectsAssignedOnly: true,
   tasksAssignedOnly: false,
+  companyName: "CoachWorkz",
 };
 
 export function getSettings(tenantId: string): Settings {

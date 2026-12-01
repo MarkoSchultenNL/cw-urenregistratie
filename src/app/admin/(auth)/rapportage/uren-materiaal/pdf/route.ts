@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
 import { getAdminSession } from "@/lib/auth";
-import { db, schema } from "@/lib/db";
+import { getSettings } from "@/lib/settings";
 import { parsePeriod } from "@/lib/reports/period";
 import { buildHoursMaterialsReport } from "@/lib/reports/hours-materials";
 import { pdfFileName, renderHoursMaterialsPdf } from "@/lib/reports/hours-materials-pdf";
@@ -17,8 +16,8 @@ export async function GET(req: Request) {
   try {
     const report = await buildHoursMaterialsReport(session.tenantId, sp.project, parsePeriod(sp), sp.undated === "1");
     if (!report) return NextResponse.json({ error: "Project niet gevonden" }, { status: 404 });
-    const tenant = db.select().from(schema.tenants).where(eq(schema.tenants.id, session.tenantId)).get();
-    const pdf = await renderHoursMaterialsPdf(report, { tenantName: tenant?.name && tenant.name !== "Standaard" ? tenant.name : undefined });
+    // Bedrijfsnaam uit Instellingen; niet de interne omgevingsnaam (die kan bv. "Staging" zijn)
+    const pdf = await renderHoursMaterialsPdf(report, { companyName: getSettings(session.tenantId).companyName.trim() || undefined });
     return new NextResponse(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",

@@ -2,6 +2,9 @@
 
 Versienummer staat in `package.json` ("version") en wordt rechtsonder getoond in beheer en zuil. Verhoog het bij elke uitrol (patch voor fixes, minor voor nieuwe functies).
 
+## 0.4.1 — 2026-12-01
+- PDF-rapport: voettekst toont de bedrijfsnaam uit Instellingen (standaard "CoachWorkz") in plaats van de interne omgevingsnaam
+
 ## 0.4.0 — 2026-12-01
 - Beheer: menu-item Rapportage met rapporten op basis van Teamleader
 - Rapport "Uren en materialen per periode": filter op project en periode (week, maand of van/tot), uren per taak en medewerker, materialen met eenheidsprijs en totaal

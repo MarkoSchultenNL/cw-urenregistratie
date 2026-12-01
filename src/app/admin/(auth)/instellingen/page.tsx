@@ -66,6 +66,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <p className="text-xs text-slate-500">Na wijzigen van het veld worden de artikelen opnieuw opgehaald (zie Teamleader-pagina voor de stand).</p>
           </fieldset>
           <fieldset className="space-y-2">
+            <legend className="font-semibold">Rapporten</legend>
+            <label className="block text-sm">
+              Bedrijfsnaam in de voettekst van PDF-rapporten
+              <input name="companyName" defaultValue={s.companyName} maxLength={80} required className="ml-2 w-56 rounded-lg border border-slate-300 px-2 py-1" />
+            </label>
+          </fieldset>
+          <fieldset className="space-y-2">
             <legend className="font-semibold">Teamleader</legend>
             <label className="flex items-center gap-2">
               <input type="checkbox" name="invoiceable" defaultChecked={s.invoiceable} /> Uren als factureerbaar boeken

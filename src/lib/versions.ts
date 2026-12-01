@@ -7,6 +7,11 @@ export type VersionNote = { version: string; date: string; items: string[] };
 
 export const VERSIONS: VersionNote[] = [
   {
+    version: "0.4.1",
+    date: "2026-12-01",
+    items: ["PDF-rapport: onderaan staat nu de bedrijfsnaam (CoachWorkz) in plaats van \"Staging\". De naam is aan te passen bij Instellingen."],
+  },
+  {
     version: "0.4.0",
     date: "2026-12-01",
     items: [

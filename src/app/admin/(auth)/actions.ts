@@ -138,6 +138,7 @@ export async function saveSettingsAction(formData: FormData) {
     kioskScale: Math.max(0, Math.min(400, Number(formData.get("kioskScale") ?? 0) || 0)),
     productFilterField: String(formData.get("productFilterField") ?? "").trim(),
     productFilterValue: String(formData.get("productFilterValue") ?? "").trim(),
+    companyName: String(formData.get("companyName") ?? "").trim().slice(0, 80) || "CoachWorkz",
   };
   const before = getSettings(tenantId);
   saveSettings(tenantId, patch);

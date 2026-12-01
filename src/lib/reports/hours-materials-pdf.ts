@@ -28,13 +28,13 @@ const BOTTOM = 64; // ruimte voor de voettekst
 type Col = { label: string; width: number; align?: "left" | "right" };
 type Cell = string;
 
-export function renderHoursMaterialsPdf(report: HoursMaterialsReport, opts: { tenantName?: string } = {}): Promise<Buffer> {
+export function renderHoursMaterialsPdf(report: HoursMaterialsReport, opts: { companyName?: string } = {}): Promise<Buffer> {
   const doc = new PDFDocument({
     size: "A4",
     margins: { top: TOP, bottom: BOTTOM, left: MARGIN, right: MARGIN },
     font: FONTS.regular,
     bufferPages: true,
-    info: { Title: `${report.project.title} – uren en materialen`, Author: opts.tenantName ?? "CoachWorkz" },
+    info: { Title: `${report.project.title} – uren en materialen`, Author: opts.companyName ?? "CoachWorkz" },
   });
   doc.registerFont("regular", FONTS.regular);
   doc.registerFont("medium", FONTS.medium);
@@ -56,7 +56,7 @@ export function renderHoursMaterialsPdf(report: HoursMaterialsReport, opts: { te
     doc.rect(0, 0, W, HEADER_H).fill(DARK);
     doc.rect(0, HEADER_H, W, 4).fill(ACCENT);
     if (hasLogo) doc.image(LOGO, MARGIN, 19, { height: 38 });
-    else doc.font("medium").fontSize(20).fillColor("#ffffff").text(opts.tenantName ?? "CoachWorkz", MARGIN, 26, { lineBreak: false });
+    else doc.font("medium").fontSize(20).fillColor("#ffffff").text(opts.companyName ?? "CoachWorkz", MARGIN, 26, { lineBreak: false });
     doc.font("regular").fontSize(11).fillColor("#ffffff").text("Uren en materialen", MARGIN, 32, { width: contentW, align: "right", lineBreak: false });
     doc.restore();
     doc.x = MARGIN;
@@ -172,7 +172,7 @@ export function renderHoursMaterialsPdf(report: HoursMaterialsReport, opts: { te
     const y = doc.page.height - 40;
     doc.moveTo(MARGIN, y - 8).lineTo(MARGIN + contentW, y - 8).lineWidth(0.5).strokeColor(LINE).stroke();
     doc.font("regular").fontSize(9).fillColor(MUTED);
-    doc.text(`${opts.tenantName ?? "CoachWorkz"}  ·  ${today}`, MARGIN, y, { width: contentW, align: "left", lineBreak: false });
+    doc.text(`${opts.companyName ?? "CoachWorkz"}  ·  ${today}`, MARGIN, y, { width: contentW, align: "left", lineBreak: false });
     doc.text(`Pagina ${i + 1} van ${pages.count}`, MARGIN, y, { width: contentW, align: "right", lineBreak: false });
   }
 
