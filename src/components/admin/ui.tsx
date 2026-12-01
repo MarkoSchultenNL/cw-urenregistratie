@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SOURCE_LABEL, type ReportSource } from "@/lib/reports";
 
 export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
@@ -35,6 +36,16 @@ export function StatusBadge({ status }: { status: string }) {
   const c = { synced: "bg-emerald-100 text-emerald-800", pending: "bg-slate-100 text-slate-700", error: "bg-rose-100 text-rose-800" }[status] ?? "bg-slate-100";
   const t = { synced: "In Teamleader", pending: "Wacht", error: "Fout" }[status] ?? status;
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${c}`}>{t}</span>;
+}
+
+/** Bron van een rapport: gegevens uit Teamleader of uit het portaal zelf. */
+export function SourceBadge({ source }: { source: ReportSource }) {
+  const c = source === "teamleader" ? "bg-sky-100 text-sky-800" : "bg-cw-accent-soft text-cw-accent-dark";
+  return (
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${c}`} title={`Bron: ${SOURCE_LABEL[source]}`}>
+      Bron: {SOURCE_LABEL[source]}
+    </span>
+  );
 }
 
 export const fmtMin = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;

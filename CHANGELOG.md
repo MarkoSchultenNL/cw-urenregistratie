@@ -6,6 +6,10 @@ Versienummer staat in `package.json` ("version") en wordt rechtsonder getoond in
 - Beheer: menu-item Rapportage met rapporten op basis van Teamleader
 - Rapport "Uren en materialen per periode": filter op project en periode (week, maand of van/tot), uren per taak en medewerker, materialen met eenheidsprijs en totaal
 - PDF-export van het rapport in de CoachWorkz-huisstijl (voor de klant)
+- Rapporttegels tonen de bron (Teamleader of portaal)
+- Beheer: Overzicht is een startpagina met tegels (Boekingen, Rapportage, Zuilen, Instellingen, Teamleader met status) in plaats van de laatste boekingen
+- Beheer: zuilnaam aanpasbaar; pagina Versies (`src/lib/versions.ts`, bij elke versie bijwerken); draaiend icoon bij artikelen synchroniseren
+- Het kale adres (`/`) toont een korte infopagina in plaats van door te sturen naar de zuil
 - Zuil: schaal houdt nu ook rekening met de schermhoogte (tablets); een vaste schaal uit het beheer wordt op kleinere schermen begrensd
 - Ontwikkelen: `start-dev.cmd` installeert zonder compileren (geen Visual Studio nodig) en herstelt een halve installatie; zuil lokaal bereikbaar vanaf een tablet in hetzelfde netwerk
 

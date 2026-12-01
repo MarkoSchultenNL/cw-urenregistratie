@@ -1,17 +1,20 @@
 import { eq } from "drizzle-orm";
 import { getAdminSession } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
-import { Btn, Card, PageTitle, fmtDateTime } from "@/components/admin/ui";
-import { createDevice, deleteDevice, regenerateCode } from "../actions";
+import { Btn, Card, Notice, PageTitle, fmtDateTime } from "@/components/admin/ui";
+import { createDevice, deleteDevice, regenerateCode, renameDevice } from "../actions";
 
-export default async function DevicesPage() {
+export default async function DevicesPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const { tenantId } = (await getAdminSession())!;
+  const { ok, error } = await searchParams;
   const rows = db.select().from(schema.devices).where(eq(schema.devices.tenantId, tenantId)).all();
   const appUrl = process.env.APP_URL ?? "";
 
   return (
     <>
       <PageTitle>Zuilen</PageTitle>
+      {ok === "naam" && <Notice kind="ok">Naam van de zuil opgeslagen.</Notice>}
+      {error && <Notice kind="error">{error}</Notice>}
       <Card className="mb-6">
         <form action={createDevice} className="flex items-end gap-3">
           <label className="text-sm font-medium">
@@ -40,7 +43,13 @@ export default async function DevicesPage() {
           <tbody>
             {rows.map((d) => (
               <tr key={d.id} className="border-t border-slate-100">
-                <td className="py-2 font-medium">{d.name}</td>
+                <td className="py-2">
+                  <form action={renameDevice} className="flex items-center gap-2">
+                    <input type="hidden" name="id" value={d.id} />
+                    <input name="name" defaultValue={d.name} required maxLength={60} aria-label="Naam van de zuil" className="w-40 rounded-lg border border-slate-300 px-2 py-1 font-medium" />
+                    <Btn variant="secondary">Opslaan</Btn>
+                  </form>
+                </td>
                 <td>{d.pairedAt ? <span className="text-emerald-700">gekoppeld</span> : <span className="text-amber-700">wacht op koppeling</span>}</td>
                 <td className="font-mono text-lg tracking-widest">{d.pairingCode ?? "—"}</td>
                 <td className="max-w-xs">

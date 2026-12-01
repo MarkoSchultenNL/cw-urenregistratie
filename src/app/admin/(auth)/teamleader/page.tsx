@@ -5,6 +5,7 @@ import { oauthConfig } from "@/lib/teamleader/oauth";
 import { isMock } from "@/lib/teamleader/client";
 import { Btn, Card, Notice, PageTitle, fmtDateTime } from "@/components/admin/ui";
 import { clearCacheAction, disconnectTeamleader, syncProductsAction } from "../actions";
+import { SubmitBtn } from "@/components/admin/SubmitBtn";
 import { productStats } from "@/lib/products-sync";
 import { getSettings } from "@/lib/settings";
 
@@ -106,7 +107,9 @@ export default async function TeamleaderPage({ searchParams }: { searchParams: P
           )}
         </dl>
         <form action={syncProductsAction} className="mt-3">
-          <Btn variant="secondary">Artikelen nu synchroniseren</Btn>
+          <SubmitBtn variant="secondary" pendingLabel="Bezig met synchroniseren…">
+            Artikelen nu synchroniseren
+          </SubmitBtn>
         </form>
         <p className="mt-2 text-xs text-slate-500">De zuil ververst de artikelen automatisch elk half uur (alleen gewijzigde artikelen). Het filterveld stel je in bij Instellingen.</p>
       </Card>

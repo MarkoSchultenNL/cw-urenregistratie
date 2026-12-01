@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getAdminSession } from "@/lib/auth";
 import * as tl from "@/lib/teamleader/client";
-import { Btn, Card, Notice, PageTitle } from "@/components/admin/ui";
+import { Btn, Card, Notice, PageTitle, SourceBadge } from "@/components/admin/ui";
 import { MONTHS, parsePeriod, periodQuery, type PeriodParams } from "@/lib/reports/period";
 import { buildHoursMaterialsReport, fmtHours, fmtMoney, fmtQty, type HoursMaterialsReport } from "@/lib/reports/hours-materials";
 import type { TlProject } from "@/lib/teamleader/types";
@@ -51,6 +51,9 @@ export default async function HoursMaterialsPage({ searchParams }: { searchParam
         <Link href="/admin/rapportage" className="text-cw-accent-dark hover:underline">
           ‹ Alle rapporten
         </Link>
+        <span className="ml-3">
+          <SourceBadge source="teamleader" />
+        </span>
       </p>
       {error && <Notice kind="error">{error}</Notice>}
 

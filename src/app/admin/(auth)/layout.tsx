@@ -21,6 +21,7 @@ const nav = [
   ["/admin/zuilen", "Zuilen"],
   ["/admin/instellingen", "Instellingen"],
   ["/admin/teamleader", "Teamleader"],
+  ["/admin/versies", "Versies"],
   ["/admin/account", "Account"],
 ] as const;
 
@@ -57,7 +58,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </form>
       </aside>
       <main className="flex-1 p-8">{children}</main>
-      <span className="pointer-events-none fixed bottom-1 right-2 text-xs text-cw-muted select-none">v{process.env.NEXT_PUBLIC_APP_VERSION ?? "dev"}</span>
+      <Link href="/admin/versies" className="fixed bottom-1 right-2 text-xs text-cw-muted hover:text-cw-accent-dark hover:underline" title="Wat is er nieuw?">
+        v{process.env.NEXT_PUBLIC_APP_VERSION ?? "dev"}
+      </Link>
     </div>
   );
 }

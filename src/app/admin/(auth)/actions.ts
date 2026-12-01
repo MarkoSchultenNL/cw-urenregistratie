@@ -94,6 +94,16 @@ export async function createDevice(formData: FormData) {
   revalidatePath("/admin/zuilen");
 }
 
+export async function renameDevice(formData: FormData) {
+  const { tenantId } = await requireSession();
+  const id = String(formData.get("id"));
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  if (!name) redirect("/admin/zuilen?error=" + encodeURIComponent("Geef de zuil een naam"));
+  db.update(schema.devices).set({ name }).where(and(eq(schema.devices.id, id), eq(schema.devices.tenantId, tenantId))).run();
+  revalidatePath("/admin/zuilen");
+  redirect("/admin/zuilen?ok=naam");
+}
+
 export async function regenerateCode(formData: FormData) {
   const { tenantId } = await requireSession();
   const id = String(formData.get("id"));
