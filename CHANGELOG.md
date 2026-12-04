@@ -2,6 +2,9 @@
 
 Versienummer staat in `package.json` ("version") en wordt rechtsonder getoond in beheer en zuil. Verhoog het bij elke uitrol (patch voor fixes, minor voor nieuwe functies).
 
+## 0.5.1 — 2026-12-04
+- Teamleader: gelijktijdige aanroepen verversen het token nog maar één keer (voorkomt "The refresh token is invalid / Token has been revoked" bij rapporten en op de zuil); duidelijke melding als de koppeling echt verlopen is
+
 ## 0.5.0 — 2026-12-04
 - Rapport "Medewerker overzicht": filter op medewerker (of alle), project (of alle) en periode; uren per medewerker per project en taak (Teamleader); één tabel materiaal per project en taak met zuil-boekingen (portaal) én materiaal dat rechtstreeks in Teamleader op het project staat ("Op project geboekt"); PDF-export
 - Bron-badge kan meerdere bronnen tonen ("Teamleader en Portaal")

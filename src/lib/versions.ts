@@ -7,6 +7,11 @@ export type VersionNote = { version: string; date: string; items: string[] };
 
 export const VERSIONS: VersionNote[] = [
   {
+    version: "0.5.1",
+    date: "2026-12-04",
+    items: ["Opgelost: een rapport kon de melding \"The refresh token is invalid\" geven als de aanmelding bij Teamleader net verlopen was. Het portaal vernieuwt die aanmelding nu netjes één keer."],
+  },
+  {
     version: "0.5.0",
     date: "2026-12-04",
     items: [
