@@ -35,6 +35,8 @@ export type TlTimeEntry = {
   description: string;
   /** Taak (nextgenTask) waarop geboekt is; null als de boeking niet aan een taak hangt */
   taskId: string | null;
+  /** Project (nextgenProject) waar de boeking onder valt; null als onbekend of geen project */
+  projectId: string | null;
 };
 
 /** Materiaalregel op een project (projects-v2/materials). */

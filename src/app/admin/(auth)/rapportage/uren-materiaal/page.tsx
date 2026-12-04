@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getAdminSession } from "@/lib/auth";
 import * as tl from "@/lib/teamleader/client";
 import { Btn, Card, Notice, PageTitle, SourceBadge } from "@/components/admin/ui";
-import { MONTHS, parsePeriod, periodQuery, type PeriodParams } from "@/lib/reports/period";
+import { parsePeriod, periodQuery, type PeriodParams } from "@/lib/reports/period";
+import { PeriodFields } from "@/components/admin/PeriodFields";
 import { buildHoursMaterialsReport, fmtHours, fmtMoney, fmtQty, type HoursMaterialsReport } from "@/lib/reports/hours-materials";
 import type { TlProject } from "@/lib/teamleader/types";
 
@@ -52,7 +53,7 @@ export default async function HoursMaterialsPage({ searchParams }: { searchParam
           ‹ Alle rapporten
         </Link>
         <span className="ml-3">
-          <SourceBadge source="teamleader" />
+          <SourceBadge sources={["teamleader"]} />
         </span>
       </p>
       {error && <Notice kind="error">{error}</Notice>}
@@ -75,39 +76,7 @@ export default async function HoursMaterialsPage({ searchParams }: { searchParam
               ))}
             </select>
           </label>
-          <fieldset>
-            <legend className="font-semibold">Periode</legend>
-            <div className="mt-1 flex flex-col gap-2">
-              <label className="flex items-center gap-2">
-                <input type="radio" name="mode" value="week" defaultChecked={period.mode === "week"} />
-                <span className="w-20">Week</span>
-                <input type="number" name="week" min={1} max={53} defaultValue={period.week} className={input + " w-20"} aria-label="Weeknummer" />
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="mode" value="month" defaultChecked={period.mode === "month"} />
-                <span className="w-20">Maand</span>
-                <select name="month" defaultValue={period.month} className={input} aria-label="Maand">
-                  {MONTHS.map((m, i) => (
-                    <option key={m} value={i + 1}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex items-center gap-2">
-                <span className="ml-6 w-20 text-slate-500">Jaar</span>
-                <input type="number" name="year" min={2000} max={2100} defaultValue={period.year} className={input + " w-24"} aria-label="Jaar" />
-                <span className="text-xs text-slate-500">voor week of maand</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="radio" name="mode" value="custom" defaultChecked={period.mode === "custom"} />
-                <span className="w-20">Aangepast</span>
-                <input type="date" name="from" defaultValue={period.from} className={input} aria-label="Van" />
-                <span>t/m</span>
-                <input type="date" name="to" defaultValue={period.to} className={input} aria-label="Tot en met" />
-              </label>
-            </div>
-          </fieldset>
+          <PeriodFields period={period} />
           {includeUndated && <input type="hidden" name="undated" value="1" />}
           <Btn>Tonen</Btn>
         </form>

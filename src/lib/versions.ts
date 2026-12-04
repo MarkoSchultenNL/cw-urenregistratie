@@ -7,6 +7,16 @@ export type VersionNote = { version: string; date: string; items: string[] };
 
 export const VERSIONS: VersionNote[] = [
   {
+    version: "0.5.0",
+    date: "2026-12-04",
+    items: [
+      "Nieuw rapport \"Medewerker overzicht\": kies een medewerker (of alle), een project (of alle projecten) en een periode. Je ziet de uren per project en taak, en daaronder één tabel met het materiaal per project en taak. Ook als PDF.",
+      "Materiaal dat via de zuil op een taak is geboekt staat bij die taak. Materiaal dat rechtstreeks in Teamleader op het project is gezet staat er ook in, met de vermelding \"Op project geboekt\".",
+      "De uren komen uit Teamleader. Welke taak en welke medewerker bij materiaal horen weet alleen het portaal, van de boekingen op de zuil.",
+      "De bron-badge bij een rapport laat nu ook zien als gegevens uit Teamleader én het portaal komen.",
+    ],
+  },
+  {
     version: "0.4.1",
     date: "2026-12-01",
     items: ["PDF-rapport: onderaan staat nu de bedrijfsnaam (CoachWorkz) in plaats van \"Staging\". De naam is aan te passen bij Instellingen."],

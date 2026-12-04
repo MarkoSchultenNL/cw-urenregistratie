@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SOURCE_LABEL, type ReportSource } from "@/lib/reports";
+import { sourcesLabel, type ReportSource } from "@/lib/reports";
 
 export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
@@ -38,14 +38,10 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${c}`}>{t}</span>;
 }
 
-/** Bron van een rapport: gegevens uit Teamleader of uit het portaal zelf. */
-export function SourceBadge({ source }: { source: ReportSource }) {
-  const c = source === "teamleader" ? "bg-sky-100 text-sky-800" : "bg-cw-accent-soft text-cw-accent-dark";
-  return (
-    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${c}`} title={`Bron: ${SOURCE_LABEL[source]}`}>
-      Bron: {SOURCE_LABEL[source]}
-    </span>
-  );
+/** Bron van een rapport: gegevens uit Teamleader, uit het portaal zelf, of uit allebei. */
+export function SourceBadge({ sources }: { sources: ReportSource[] }) {
+  const c = sources.length > 1 ? "bg-violet-100 text-violet-800" : sources[0] === "teamleader" ? "bg-sky-100 text-sky-800" : "bg-cw-accent-soft text-cw-accent-dark";
+  return <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${c}`}>Bron: {sourcesLabel(sources)}</span>;
 }
 
 export const fmtMin = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;

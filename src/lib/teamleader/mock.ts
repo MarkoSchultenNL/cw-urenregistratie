@@ -48,7 +48,7 @@ const daysAgo = (n: number) => {
   d.setUTCDate(d.getUTCDate() - n);
   return d.toLocaleDateString("en-CA", { timeZone: "Europe/Amsterdam" });
 };
-const mockTime = (): (TlTimeEntry & { projectId: string })[] =>
+const mockTime = (): TlTimeEntry[] =>
   [
     ["p-1", "t-1", "u-1", 0, 240], ["p-1", "t-1", "u-3", 0, 180], ["p-1", "t-1", "u-1", 1, 450], ["p-1", "t-2", "u-1", 2, 300],
     ["p-1", "t-3", "u-2", 2, 480], ["p-1", "t-3", "u-2", 5, 405], ["p-1", "t-2", "u-1", 9, 120], ["p-1", "t-4", "u-1", 20, 240],
@@ -83,8 +83,9 @@ export const mockApi = {
     context === "product"
       ? [{ id: "cfd-entiteit", context: "product", type: "single_select", label: "Bedrijfsentiteit", options: [{ id: "o1", value: "Coachworkz" }, { id: "o2", value: "Classic Plaza" }, { id: "o3", value: "Holding" }] }]
       : [],
-  timeTracking: async (projectId: string, from: string, to: string): Promise<TlTimeEntry[]> =>
-    mockTime().filter((t) => t.projectId === projectId && t.date >= from && t.date <= to),
+  timeTracking: async (projectId: string | null, userId: string | null, from: string, to: string): Promise<TlTimeEntry[]> =>
+    mockTime().filter((t) => (!projectId || t.projectId === projectId) && (!userId || t.userId === userId) && t.date >= from && t.date <= to),
+  tasksByIds: async (ids: string[]) => Object.fromEntries(tasks.filter((t) => ids.includes(t.id)).map((t) => [t.id, { title: t.title, projectId: t.projectId as string | null }])),
   materials: async (projectId: string): Promise<TlMaterial[]> => mockMaterials().filter((m) => m.projectId === projectId),
   addTime: async (input: unknown) => {
     console.log("[mock] timeTracking.add", JSON.stringify(input));

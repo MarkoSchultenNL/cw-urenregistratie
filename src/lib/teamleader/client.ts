@@ -279,9 +279,13 @@ export function listAllProjects(tenantId: string): Promise<TlProject[]> {
   });
 }
 
-/** Geboekte tijd op een project (alle taken) met boekdatum van `from` t/m `to` (YYYY-MM-DD). */
-export async function listTimeTracking(tenantId: string, projectId: string, from: string, to: string): Promise<TlTimeEntry[]> {
-  if (isMock()) return mockApi.timeTracking(projectId, from, to);
+/**
+ * Geboekte tijd met boekdatum van `from` t/m `to` (YYYY-MM-DD).
+ * Optioneel beperkt tot één project (alle taken daarvan) en/of één gebruiker.
+ */
+export async function listTimeTracking(tenantId: string, q: { projectId?: string | null; userId?: string | null; from: string; to: string }): Promise<TlTimeEntry[]> {
+  const { from, to } = q;
+  if (isMock()) return mockApi.timeTracking(q.projectId ?? null, q.userId ?? null, from, to);
   const conn = db.select().from(schema.teamleaderConnections).where(eq(schema.teamleaderConnections.tenantId, tenantId)).get();
   const tz = conn?.timeZone ?? "Europe/Amsterdam";
   type Row = {
@@ -295,7 +299,8 @@ export async function listTimeTracking(tenantId: string, projectId: string, from
   };
   const rows = await listAll<Row>(tenantId, "timeTracking.list", {
     filter: {
-      relates_to: { type: "nextgenProject", id: projectId },
+      ...(q.projectId ? { relates_to: { type: "nextgenProject", id: q.projectId } } : {}),
+      ...(q.userId ? { user_id: q.userId } : {}),
       started_after: localToIso(from, "00:00", tz),
       started_before: localToIso(to, "23:59", tz),
     },
@@ -310,9 +315,26 @@ export async function listTimeTracking(tenantId: string, projectId: string, from
       seconds: r.duration,
       description: r.description ?? "",
       taskId: r.relates_to?.find((x) => x.type === "nextgenTask")?.id ?? null,
+      projectId: r.relates_to?.find((x) => x.type === "nextgenProject")?.id ?? q.projectId ?? null,
     }))
     // De API filtert op tijdstip; hier nog eens strikt op boekdatum.
     .filter((r) => !r.date || (r.date >= from && r.date <= to));
+}
+
+/** Titel en project van taken op id (voor rapporten over meerdere projecten). */
+export async function tasksByIds(tenantId: string, ids: string[]): Promise<Record<string, { title: string; projectId: string | null }>> {
+  if (ids.length === 0) return {};
+  if (isMock()) return mockApi.tasksByIds(ids);
+  type Row = { id: string; title: string; project?: { id: string } | null };
+  const out: Record<string, { title: string; projectId: string | null }> = {};
+  for (let i = 0; i < ids.length; i += PAGE_SIZE) {
+    const r = await call<{ data: Row[] }>(tenantId, "projects-v2/tasks.list", {
+      filter: { ids: ids.slice(i, i + PAGE_SIZE) },
+      page: { size: PAGE_SIZE, number: 1 },
+    });
+    for (const t of r.data) out[t.id] = { title: t.title, projectId: t.project?.id ?? null };
+  }
+  return out;
 }
 
 /** Alle materiaalregels van een project. */

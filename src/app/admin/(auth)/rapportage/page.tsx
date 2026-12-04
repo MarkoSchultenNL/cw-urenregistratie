@@ -30,7 +30,7 @@ export default async function ReportsPage() {
               <Card className="h-full hover:bg-cw-accent-soft">
                 <div className="flex items-start justify-between gap-3">
                   <h2 className="font-semibold text-cw-dark">{r.title}</h2>
-                  <SourceBadge source={r.source} />
+                  <SourceBadge sources={r.sources} />
                 </div>
                 <p className="mt-1 text-sm text-slate-600">{r.description}</p>
               </Card>

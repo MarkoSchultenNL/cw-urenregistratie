@@ -31,7 +31,7 @@ export async function buildHoursMaterialsReport(tenantId: string, projectId: str
   if (!project) return null;
 
   const [entries, tasks, materials, units] = await Promise.all([
-    tl.listTimeTracking(tenantId, projectId, period.from, period.to),
+    tl.listTimeTracking(tenantId, { projectId, from: period.from, to: period.to }),
     tl.listTasks(tenantId, projectId),
     tl.listProjectMaterials(tenantId, projectId),
     tl.listUnits(tenantId).catch(() => ({}) as Record<string, string>),
